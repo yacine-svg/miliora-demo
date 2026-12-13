@@ -388,14 +388,14 @@ function iconSVG(size,kind,style){
 const msq=()=>`<span class="msq ${S.settings.logo==='blue'?'blue':''}" aria-hidden="true">M</span>`;
 
 /* ---------- État de la démo ---------- */
-const KEY='miliora2080_demo_v2';
+const KEY='miliora2080_demo_v3';
 let S=null;
 function genMarkets(params){
   const r=rng(2080), out=[];
   DOMS.forEach((d,di)=>LV.forEach((l,li)=>{
     const base=[[.42,.97],[.18,.82],[.04,.55],[0,.28]][li];
     const open=li===0;let rented=Math.round((base[0]+r()*(base[1]-base[0]))*1000);if(!open)rented=0;
-    const m={open,id:d[0]+'-'+li,d:di,l:li,num:di*4+li+3,rented,priceHT:params.prices[li],quota:params.quotas[li],dur:params.durations[li],lock1:null,lock2:false,st:open?'open':'soon',closeType:null,closedAt:null,seq:Math.floor(40+r()*300),txDay:{d:0,n:0},sellersDone:0,hist:[],result:null,valA:null,valB:null,distributed:false};
+    const m={open,id:d[0]+'-'+li,d:di,l:li,num:li+1,rented,priceHT:params.prices[li],quota:params.quotas[li],dur:params.durations[li],lock1:null,lock2:false,st:open?'open':'soon',closeType:null,closedAt:null,seq:Math.floor(40+r()*300),txDay:{d:0,n:0},sellersDone:0,hist:[],result:null,valA:null,valB:null,distributed:false};
     out.push(m);
   }));
   const demo=out[0];demo.rented=1000;demo.seq=450;
@@ -438,11 +438,11 @@ function genPop(m){
 }
 function fresh(){
   const params=JSON.parse(JSON.stringify(DEF_PARAMS));
-  const st={v:2,off:0,params,settings:{lang:'fr',theme:'auto',autolock:120,logo:'vg',notif:{weekly:true,remind:true,ops:true,markets:true}},
-    user:{exists:false,phone:'',pinH:null,salt:uid(),pinFails:0,pinLockUntil:0,smsFails:0,smsLockUntil:0,usage:34,created:null,mode:'buyer',bank4:null,bankType:null,claim:null,anon:'7K2'},
+  const st={v:3,off:0,params,settings:{lang:'fr',theme:'auto',autolock:120,logo:'vg',notif:{weekly:true,remind:true,ops:true,markets:true}},
+    user:{exists:false,phone:'',pinH:null,salt:uid(),pinFails:0,pinLockUntil:0,smsFails:0,smsLockUntil:0,usage:34,created:null,mode:'buyer',role:null,bank4:null,bankType:null,claim:null,anon:'7K2'},
     sec:{trusted:false,logins:[],sessions:[]},
     markets:genMarkets(params),pop:{},ops:[],op:null,usedQR:[],usedTx:[],me:{x:0,y:0},zoom:1,
-    shop:{name:'Épicerie Le Panier',desc:'Votre boutique de démonstration : produits du terroir et épicerie fine.',x:-18,y:44,sales0:3115,quota:5000,reachedAt:null,
+    shop:{d:0,name:'Épicerie Le Panier',desc:'Votre boutique de démonstration : produits du terroir et épicerie fine.',x:-18,y:44,sales0:3115,quota:5000,reachedAt:null,
       prods:[{id:'P1',name:'Huile d’olive 1 L',price:1200,type:'bien',photo:null,hue:80,desc:'Première pression, Kabylie.'},{id:'P2',name:'Dattes Deglet Nour 1 kg',price:900,type:'bien',photo:null,hue:30,desc:'Récolte de Biskra.'},{id:'P3',name:'Confiture de figues',price:550,type:'bien',photo:null,hue:300,desc:'Faite maison.'}],
       places:[{mid:'AL-0',since:Date.now()-58*DAY,priceHT:1500,tva:19,pay:'CIB',ref:'LOC-000318'}],reqs:[],sales:[],invoices:{},qr:null,mid:'AL-0'},
     vote:{mine:null,tallies:{vol:388,div:204,reg:151,anc:97,use:74}},
@@ -480,7 +480,7 @@ function fresh(){
 function newProg(pct,minAmt,cond,months){const t0=Date.now()-60*DAY;return{active:true,pct,scope:'all',prods:[],minAmt,cond,months,version:1,until:t0+365*DAY,hist:[{at:t0,who:'Commerçant',what:'Programme créé : '+pct+' %, minimum '+minAmt+' DA, validité '+months+' mois'}]}}
 function cardNo(m,sid){return 'FID-'+DOMS[m.d][0]+m.num+'-'+(sid==='MYSHOP'?'PAN':sid)+'-'+String(Math.floor(1000+Math.random()*9000))}
 function txNo(m,seq){return new Date(now()).getFullYear()+'-'+DOMS[m.d][0]+'-'+m.num+'-'+pad6(seq)}
-function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===2&&o.markets&&o.markets.length===72){S=o;return}}}catch(e){}fresh()}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===3&&o.markets&&o.markets.length===72){S=o;return}}}catch(e){}fresh()}
 let saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)}
 function resetDemo(){try{localStorage.removeItem(KEY)}catch(e){}SES.auth=false;R.stack=[{n:'home',p:{}}];R.auth='splash';fresh();save();applyTheme();render();toast('Démo réinitialisée — toutes les données fictives ont été recréées.','g')}
@@ -520,7 +520,7 @@ function countdownTxt(m){
   return 'Désignation dans '+daysLeft(m)+' jours · Jour '+dayX(m)+' sur '+m.dur*30;
 }
 function pop(mid){const m=M(mid);if(!S.pop[mid]||(mid!==DEMO&&m.rented>0&&!S.pop[mid].sellers.length))S.pop[mid]=genPop(m);return S.pop[mid]}
-function sellersOf(mid){const p=pop(mid).sellers.slice();if(S.shop.places.some(pl=>pl.mid===mid)){p.push({id:'MYSHOP',name:S.shop.name,desc:S.shop.desc,x:S.shop.x,y:S.shop.y,sales:shopSales(),quota:M(mid).quota,prods:S.shop.prods,mine:true})}return p}
+function sellersOf(mid){const p=pop(mid).sellers.slice();if(S.user.role==='seller'&&S.shop.places.some(pl=>pl.mid===mid)){p.push({id:'MYSHOP',name:S.shop.name,desc:S.shop.desc,x:S.shop.x,y:S.shop.y,sales:shopSales(),quota:M(mid).quota,prods:S.shop.prods,mine:true})}return p}
 function shopSales(){return S.shop.sales0+S.shop.sales.length}
 function sellerById(mid,sid){return sellersOf(mid).find(s=>s.id===sid)}
 function distOf(s){return Math.round(Math.hypot(s.x-S.me.x,s.y-S.me.y))}
@@ -605,7 +605,7 @@ function bioFlow(ctx){const f=$('#finger');sheet(`<div style="text-align:center"
 function header(s,p){
   if(s.admin)return `<header class="hd adminhd"><button class="back" data-back aria-label="${t('back')}">${ic('back')}</button><h1>${ic('crown','')} ${t('admin')}</h1><span class="sim">DÉMO</span></header>`;
   if(s.top){const unread=S.notifs.filter(n=>!n.read).length;
-    return `<header class="hd"><span class="brand">${msq()}<span>Miliora</span></span><span class="sp"></span><div class="seg" role="tablist" aria-label="Profil actif"><button role="tab" aria-selected="${S.user.mode==='buyer'}" class="${S.user.mode==='buyer'?'on':''}" data-act="mode" data-arg="buyer">${t('buyer')}</button><button role="tab" aria-selected="${S.user.mode==='seller'}" class="${S.user.mode==='seller'?'on':''}" data-act="mode" data-arg="seller">${t('seller')}</button></div><button class="iconbtn" data-go="notifs" aria-label="${t('notifs')}">${ic('bell')}${unread?`<span class="badge">${unread}</span>`:''}</button></header>`}
+    return `<header class="hd"><span class="brand">${msq()}<span>Miliora</span></span><span class="sp"></span>${S.user.role?`<span class="pill ${S.user.role==='buyer'?'g':''}">${ic(S.user.role==='buyer'?'cart':'store')} ${t(S.user.role)}</span>`:`<div class="seg" role="tablist" aria-label="Profil actif"><button role="tab" aria-selected="${S.user.mode==='buyer'}" class="${S.user.mode==='buyer'?'on':''}" data-act="mode" data-arg="buyer">${t('buyer')}</button><button role="tab" aria-selected="${S.user.mode==='seller'}" class="${S.user.mode==='seller'?'on':''}" data-act="mode" data-arg="seller">${t('seller')}</button></div>`}<button class="iconbtn" data-go="notifs" aria-label="${t('notifs')}">${ic('bell')}${unread?`<span class="badge">${unread}</span>`:''}</button></header>`}
   const title=typeof s.title==='function'?s.title(p):t(s.title)||s.title;
   return `<header class="hd"><button class="back" data-back aria-label="${t('back')}">${ic('back')}</button><h1>${esc(title)}</h1>${s.right?s.right(p):''}</header>`;
 }
@@ -627,7 +627,7 @@ function render(scrollTop){
   save();
 }
 ACT.goHome=()=>go(S.user.mode==='buyer'?'home':'shome');
-ACT.mode=m=>{if(S.user.mode===m)return;S.user.mode=m;closeSheet();go(m==='buyer'?'home':'shome');toast(m==='buyer'?'Profil Acheteur':'Profil Vendeur — en démo, il simule le téléphone du vendeur.','g')};
+ACT.mode=m=>{if(S.user.role&&S.user.role!==m){toast('Votre compte est un compte '+t(S.user.role)+'. Pour l’autre profil, il faut créer un autre compte.','o');return}if(S.user.mode===m)return;S.user.mode=m;closeSheet();go(m==='buyer'?'home':'shome');toast(m==='buyer'?'Profil Acheteur':'Profil Vendeur — en démo, il simule le téléphone du vendeur.','g')};
 
 /* ---------- Composants visuels ---------- */
 function spark(vals,opt={}){const W=320,H=opt.h||110,mx=opt.max||Math.max(...vals,1),mn=opt.min!=null?opt.min:0,n=vals.length;const x=i=>8+i*(W-16)/(n-1),y=v=>H-18-(v-mn)/(mx-mn||1)*(H-34);
@@ -659,9 +659,9 @@ AUTH.splash=()=>`<div class="splash anim" id="spl">
   </div></div>`;
 ACT.replay=()=>{const e=$('#spl');if(!e)return;e.classList.remove('anim');void e.offsetWidth;e.classList.add('anim')};
 ACT.logoStyle=()=>{S.settings.logo=S.settings.logo==='blue'?'vg':'blue';save();render();setIcons()};
-ACT.start=()=>{if(S.user.exists){ask('Un compte existe déjà','Cet appareil contient déjà un compte de démonstration ('+maskPhone(S.user.phone)+'). Créer un nouveau compte réinitialise toute la démo.','Nouveau compte',()=>{resetDemo();SES.flow='new';R.auth='phone';render()},true);return}SES.flow='new';R.auth='phone';render()};
-ACT.haveAcc=()=>{if(S.user.exists&&S.sec.trusted){R.auth='back';render();return}SES.flow='login';R.auth='phone';render()};
-AUTH.phone=()=>`<div style="padding-top:10px"><button class="back" data-act="authTo" data-arg="splash" aria-label="Retour">${ic('back')}</button>
+ACT.start=()=>{if(S.user.exists){ask('Un compte existe déjà','Cet appareil contient déjà un compte de démonstration ('+maskPhone(S.user.phone)+'). Créer un nouveau compte réinitialise toute la démo.','Nouveau compte',()=>{resetDemo();SES.flow='new';SES.role=null;R.auth='role';render()},true);return}SES.flow='new';SES.role=null;R.auth='role';render()};
+ACT.haveAcc=()=>{if(S.user.exists&&S.sec.trusted){R.auth='back';render();return}if(!S.user.exists){SES.flow='new';SES.role=null;R.auth='role';render();toast('Aucun compte sur cet appareil : choisissez votre type de compte.','o');return}SES.flow='login';R.auth='phone';render()};
+AUTH.phone=()=>`<div style="padding-top:10px"><button class="back" data-act="authTo" data-arg="${SES.flow==='new'?'role':'splash'}" aria-label="Retour">${ic('back')}</button>
   <h2>${SES.flow==='login'?'Se connecter':'Créer mon compte'}</h2><p class="mut">Votre numéro de téléphone suffit : pas de mot de passe. Un code SMS vous sera envoyé.</p>
   <form data-submit="phone" autocomplete="on"><label class="f" for="ph">Numéro de mobile</label><div class="inpg"><span>+213</span><input class="inp" id="ph" name="ph" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="5 55 12 34 56" maxlength="14" required value="${esc(SES.pendingPhone||'')}"></div>
   <p class="xs mut">Format : 9 chiffres commençant par 5, 6 ou 7.</p><button class="btn" style="margin-top:14px">Recevoir le code SMS</button></form>
@@ -687,13 +687,13 @@ ACT.sms=fd=>{if(S.user.smsLockUntil>Date.now())return;const v=[0,1,2,3].map(i=>f
   S.user.smsFails=0;save();
   if(SES.flow==='new'||!S.user.exists){R.auth='pinNew';setupPinNew();render();return}
   R.auth='newdev';render()};
-function setupPinNew(){PAD.ctx='auth';PAD.val='';PAD.cb=p=>{SES.pinTmp=p;R.auth='pinConf';PAD.cb=p2=>{if(p2!==SES.pinTmp){toast('Les deux codes ne correspondent pas.','r');R.auth='pinNew';setupPinNew();render();return}S.user.pinH=pinH(p2);S.user.exists=true;S.user.phone=SES.pendingPhone;S.user.created=now();S.sec.trusted=true;audit('Utilisateur','Compte créé','Téléphone vérifié par SMS (simulé), PIN défini.');save();R.auth='pinInfo';render()};render()}}
+function setupPinNew(){PAD.ctx='auth';PAD.val='';PAD.cb=p=>{SES.pinTmp=p;R.auth='pinConf';PAD.cb=p2=>{if(p2!==SES.pinTmp){toast('Les deux codes ne correspondent pas.','r');R.auth='pinNew';setupPinNew();render();return}S.user.pinH=pinH(p2);S.user.exists=true;S.user.phone=SES.pendingPhone;S.user.created=now();S.user.role=SES.role||'buyer';S.user.mode=S.user.role;S.sec.trusted=true;audit('Utilisateur','Compte créé','Compte '+t(S.user.role)+' · téléphone vérifié par SMS (simulé), PIN défini.');save();R.auth=S.user.role==='seller'?'shop':'pinInfo';render()};render()}}
 const pinScreen=(title,sub)=>`<div style="padding-top:10px;text-align:center"><div class="ic" style="margin:8px auto">${ic('lock')}</div><h2>${title}</h2><p class="mut">${sub}</p>${dotsHTML()}<p id="pinmsg" class="sm" style="min-height:22px"></p></div>${padHTML()}`;
 AUTH.pinNew=()=>{if(PAD.ctx!=='auth')setupPinNew();return pinScreen('Choisissez votre code PIN','4 chiffres. Il ne sera demandé que pour les opérations sensibles.')};
 AUTH.pinConf=()=>pinScreen('Confirmez votre code PIN','Saisissez-le une seconde fois.');
 const pinWhere=`<div class="card flat"><h3>${ic('lock','')} Quand le PIN est-il demandé ?</h3><div class="stack sm"><div class="row">${ic('wallet')}<span>Voir vos soldes</span></div><div class="row">${ic('bank')}<span>Changer votre compte bancaire ou CCP</span></div><div class="row">${ic('gift')}<span>Réclamer un prix</span></div><div class="row">${ic('phone')}<span>Entrer depuis un nouveau téléphone</span></div></div><p class="xs mut" style="margin-top:8px">Le reste de l’application s’ouvre avec l’empreinte (simulée). MILIORA ne vous demandera jamais votre PIN ni votre code SMS.</p></div>`;
-AUTH.pinInfo=()=>`<div style="padding-top:18px"><span class="pill g">${ic('check')} Compte créé</span><h2 style="margin-top:12px">Bienvenue sur MILIORA</h2><p class="mut">Votre compte de démonstration a les deux profils : Acheteur et Vendeur (bascule en haut de l’écran).</p>${pinWhere}<button class="btn" data-act="enter">Entrer dans MILIORA</button></div>`;
-ACT.enter=()=>unlockOk('Code SMS (simulé)');
+AUTH.pinInfo=()=>`<div style="padding-top:18px"><span class="pill g">${ic('check')} Compte créé</span><h2 style="margin-top:12px">Bienvenue sur MILIORA</h2><p class="mut">${S.user.role==='seller'?'Votre compte <b>Vendeur</b> est créé pour '+esc(S.shop.name)+'. Dernière étape : vous abonner à une place dans le Marché 1 de votre domaine.':'Votre compte <b>Acheteur</b> est créé. Pour la démonstration, un historique fictif de 12 achats a été ajouté afin d’illustrer la course.'}</p>${pinWhere}<button class="btn" data-act="enter">Entrer dans MILIORA</button></div>`;
+ACT.enter=()=>{unlockOk('Code SMS (simulé)');if(S.user.role==='seller'&&!S.shop.places.length)go('rent',{step:3,d:S.shop.d,l:0})};
 AUTH.newdev=()=>{PAD.ctx='auth';PAD.val='';PAD.cb=v=>{const r=checkPin(v);if(r==='ok'){S.sec.trusted=true;S.sec.sessions.unshift({id:uid(),dev:'Cet appareil (nouveau)',since:now(),cur:true});audit('Utilisateur','Nouvel appareil approuvé','SMS + PIN (simulés)');unlockOk('Code SMS + PIN (nouvel appareil)')}else pinErr(r)};
   return `<div class="card warn" style="margin-top:12px"><h3>${ic('alert','')} Nouvel appareil détecté</h3><p class="sm">Ce téléphone n’est pas encore lié à votre compte. Pour votre sécurité, saisissez votre code PIN. <span class="sim">SIMULÉ</span></p></div>${pinScreen('Code PIN','Entrée depuis un nouveau téléphone')}<p id="pinlock" class="sm" style="text-align:center">${pinLocked()?lockMsg():''}</p>`};
 AUTH.back=()=>{if(!S.sec.trusted){SES.flow='login';return AUTH.phone()}
@@ -716,8 +716,8 @@ function mapHTML(list,opt={}){
   const vb=`${me.x-half} ${me.y-half} ${half*2} ${half*2}`;
   let blocks='';for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){const x=i*70-27,y=j*70-27,park=((i*7+j*3)%9===0);blocks+=`<rect x="${x}" y="${y}" width="54" height="54" rx="7" style="fill:${park?'color-mix(in srgb,var(--green) 14%,var(--card))':'var(--card)'};stroke:var(--line)" stroke-width="${k}"/>`}
   const sorted=list.map(s=>({...s,dd:distOf(s)})).sort((a,b)=>a.dd-b.dd);
-  const pins=sorted.map((s,i)=>{const inR=s.dd<=S.params.dist,col=s.mine?'#8DB0A4':inR?'#3DDDB4':'#F4B942';return `<g class="pin" data-act="pinSel" data-arg="${esc((s.mid||DEMO)+'|'+s.id)}" transform="translate(${s.x} ${s.y}) scale(${k})" role="button" aria-label="${esc(s.name)}, à ${s.dd} mètres"><circle r="22" cy="-14" fill="transparent"/><path d="M0 0C-4-6-13-12-13-21a13 13 0 0 1 26 0C13-12 4-6 0 0z" fill="${col}" stroke="#071410" stroke-width="1.5"/><text y="-17" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="12" fill="#071410">${s.mine?'M':i+1}</text></g>`}).join('');
-  return `<div class="map" id="map"><svg viewBox="${vb}" role="img" aria-label="Carte simulée des vendeurs"><rect x="-600" y="-600" width="1200" height="1200" style="fill:var(--card2)"/>${blocks}
+  const pins=sorted.map((s,i)=>{const inR=s.dd<=S.params.dist,col=s.mine?'#8DB0A4':inR?'#3DDDB4':'#F4B942';return `<g class="pin" ${opt.edit?'':'data-act="pinSel"'} data-arg="${esc((s.mid||DEMO)+'|'+s.id)}" transform="translate(${s.x} ${s.y}) scale(${k})" role="button" aria-label="${esc(s.name)}, à ${s.dd} mètres"><circle r="22" cy="-14" fill="transparent"/><path d="M0 0C-4-6-13-12-13-21a13 13 0 0 1 26 0C13-12 4-6 0 0z" fill="${col}" stroke="#071410" stroke-width="1.5"/><text y="-17" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="12" fill="#071410">${s.mine?'M':i+1}</text></g>`}).join('');
+  return `<div class="map" id="map"><svg viewBox="${vb}" role="img" aria-label="Carte simulée des vendeurs" ${opt.edit?'data-act="mePos" style="cursor:crosshair"':''}><rect x="-600" y="-600" width="1200" height="1200" style="fill:var(--card2)"/>${blocks}
   <circle cx="${me.x}" cy="${me.y}" r="${S.params.dist}" fill="rgba(61,221,180,.10)" stroke="#3DDDB4" stroke-width="${1.5*k}" stroke-dasharray="${5*k} ${4*k}"/>
   ${pins}<g transform="translate(${me.x} ${me.y}) scale(${k})"><circle r="16" fill="rgba(61,139,255,.18)"/><circle r="8" fill="#fff" stroke="#3D8BFF" stroke-width="4"/></g></svg>
   <span class="mtag sim">CARTE SIMULÉE · cercle de ${S.params.dist} m</span><div class="mc"><button data-act="zoom" data-arg="in" aria-label="Zoomer">+</button><button data-act="zoom" data-arg="out" aria-label="Dézoomer">−</button><button data-act="recenter" aria-label="Revenir à ma position">${ic('nav')}</button></div></div>`}
@@ -1091,7 +1091,7 @@ ACT.simAlert=()=>{S.alerts.unshift({id:uid(),kind:'comportement',mid:DEMO,sid:'S
 ACT.secReport=(fd)=>{S.disputes.unshift({id:uid(),kind:'securite',mid:DEMO,from:'moi',text:fd.get('k')+' : '+fd.get('d'),at:now(),st:'ouvert'});audit('Utilisateur','Signalement sécurité',String(fd.get('k')));save();render();toast('Signalement de sécurité envoyé (simulé).','g')};
 
 /* ---------- Profil acheteur ---------- */
-function profileHead(){return `<div class="card" style="text-align:center"><div class="msq" style="width:64px;height:64px;border-radius:20px;margin:0 auto 8px;font-size:22px">${esc(S.user.anon)}</div><b style="font:600 18px var(--fT)">${S.user.mode==='buyer'?'Acheteur '+esc(S.user.anon):esc(S.shop.name)}</b><p class="sm mut" style="margin:2px 0 8px">${SES.reveal.ph?'+213 '+esc(S.user.phone):esc(maskPhone(S.user.phone))} <button class="iconbtn" style="display:inline-grid;vertical-align:middle;width:36px;height:36px" data-act="reveal" data-arg="ph" aria-label="Afficher le numéro">${ic(SES.reveal.ph?'eyeoff':'eye')}</button></p><div class="chips" style="justify-content:center"><span class="chip g">${ic('check')} Téléphone vérifié (SMS simulé)</span><span class="chip">${t('buyer')} + ${t('seller')}</span></div></div>`}
+function profileHead(){return `<div class="card" style="text-align:center"><div class="msq" style="width:64px;height:64px;border-radius:20px;margin:0 auto 8px;font-size:22px">${esc(S.user.anon)}</div><b style="font:600 18px var(--fT)">${S.user.mode==='buyer'?'Acheteur '+esc(S.user.anon):esc(S.shop.name)}</b><p class="sm mut" style="margin:2px 0 8px">${SES.reveal.ph?'+213 '+esc(S.user.phone):esc(maskPhone(S.user.phone))} <button class="iconbtn" style="display:inline-grid;vertical-align:middle;width:36px;height:36px" data-act="reveal" data-arg="ph" aria-label="Afficher le numéro">${ic(SES.reveal.ph?'eyeoff':'eye')}</button></p><div class="chips" style="justify-content:center"><span class="chip g">${ic('check')} Téléphone vérifié (SMS simulé)</span><span class="chip">Compte ${t(S.user.role||S.user.mode)}</span></div></div>`}
 const commonLinks=()=>li({i:'bell',t:t('notifs'),go:'notifs'})+li({i:'doc',t:t('rules'),go:'rules'})+li({i:'help',t:t('help'),go:'help'})+li({i:'settings',t:t('settings'),go:'settings'})+li({i:'shield',t:t('security'),go:'security'})+li({i:'phone',t:t('appIcon'),go:'appicon'});
 SCR.profile={role:'buyer',top:true,tab:'profile',r:()=>`${profileHead()}
   <div class="card flat" style="padding:4px 12px">${li({i:'star',t:'Mes cartes de fidélité',s:S.cards.length+' carte(s)'+(S.cardOffers.some(o=>o.st==='proposée')?' · proposition en attente':''),go:'cards',gold:1})+li({i:'receipt',t:t('purchases'),s:S.ops.filter(o=>o.st==='valid').length+' validés',go:'purchases'})}${li({i:'list',t:t('opsTrack'),go:'ops'})}${li({i:'target',t:t('myRace'),go:'course'})}${li({i:'trend',t:t('marketsTrack'),go:'markets'})}${li({i:'search',t:t('explore'),go:'explore'})}${li({i:'trophy',t:t('designation'),go:'designation'})}</div>
@@ -1105,11 +1105,11 @@ SCR.appicon={title:'appIcon',r:()=>{const st=S.settings.logo;const im=(k,sz)=>`<
   <div class="note">Installer : sur iPhone, Partager → « Sur l’écran d’accueil » ; sur Android, menu ⋮ → « Installer l’application ». L’installation dépend de l’environnement d’aperçu.</div>`}};
 
 /* =================== VENDEUR =================== */
-const myMid=()=>S.shop.places[0]?S.shop.places[0].mid:DEMO;
+const myMid=()=>S.shop.places[0]?S.shop.places[0].mid:(DOMS[S.shop.d||0][0]+'-0');
 function shopStats(){const n=now(),sl=S.shop.sales;const w=sl.filter(s=>n-s.at<WEEK).length,mo=sl.filter(s=>n-s.at<30*DAY).length;const buyers=new Set(sl.map(s=>s.buyer)).size;
-  return{total:shopSales(),w:w+38,mo:mo+164,buyers:buyers+412,pct:shopSales()/S.shop.quota*100}}
+  const b0=S.shop.sales0>0;return{total:shopSales(),w:w+(b0?38:0),mo:mo+(b0?164:0),buyers:buyers+(b0?412:0),pct:shopSales()/S.shop.quota*100}}
 SCR.shome={role:'seller',top:true,tab:'shome',r:()=>{const st=shopStats(),m=M(myMid()),pl=S.shop.places;
-  return `<div class="between"><div><p class="mut sm" style="margin:0">Ma boutique</p><h2 style="margin:0">${esc(S.shop.name)}</h2></div><span class="chip o">${LV[m.l]}</span></div>
+  return `${pl.length?'':`<button class="card gold" style="width:100%;text-align:start" data-go="rent" data-p="${P({step:3,d:S.shop.d||0,l:0})}"><b>${ic('plus','')} Abonnez-vous à une place</b><br><span class="sm">Votre boutique apparaîtra aux acheteurs dès votre abonnement au Marché 1 · ${esc(DOMS[S.shop.d||0][1])}.</span></button>`}<div class="between"><div><p class="mut sm" style="margin:0">Ma boutique</p><h2 style="margin:0">${esc(S.shop.name)}</h2></div><span class="chip o">${LV[m.l]}</span></div>
   <div class="card gold" style="margin-top:12px"><div class="between"><b style="font:600 16px var(--fT)">${t('myQuota')}</b><span class="pill">${pct(Math.min(100,st.pct))}</span></div>
    <div class="row" style="align-items:flex-end;margin-top:8px"><span class="big">${nf(st.total)}</span><span class="mut" style="margin-bottom:4px">/ ${nf(S.shop.quota)} ventes</span></div>
    <div class="bar o" style="margin-top:10px"><i style="width:${Math.min(100,st.pct)}%"></i></div>
@@ -1117,10 +1117,10 @@ SCR.shome={role:'seller',top:true,tab:'shome',r:()=>{const st=shopStats(),m=M(my
    <p class="xs o" style="margin:10px 0 0">${countdownTxt(m)}</p></div>
   ${sellerIndicators()}<button class="card ${S.shop.reqs.length?'green':''}" style="width:100%;text-align:start;margin-top:12px" data-go="sreqs"><div class="row"><span class="ic">${ic('check')}</span><span class="f"><b>${t('toConfirm')}</b><br><span class="sm mut">${S.shop.reqs.length?S.shop.reqs.length+' demande(s) d’acheteur en attente':'Aucune demande en attente'}</span></span>${S.shop.reqs.length?`<span class="pill g">${S.shop.reqs.length}</span>`:''}${ic('chev','chev')}</div></button>
   <div class="card"><div class="between"><h3 style="margin:0">Mes ventes récentes</h3><button class="link" data-go="ops">Tout voir</button></div>${S.shop.sales.slice().sort((a,b)=>b.at-a.at).slice(0,3).map(s=>`<div class="kv"><span>${esc(s.prod)}<br><span class="xs mut">${esc(s.buyer)} · ${dt(s.at)}</span></span><b class="o">${da(s.amount)}</b></div>`).join('')||'<p class="sm mut">Aucune vente.</p>'}</div>
-  <div class="card"><h3>Mon abonnement</h3>${pl.map(p=>{const mm=M(p.mid);return `<div class="kv"><span>${esc(mShort(mm))}<br><span class="xs mut">Réf. ${esc(p.ref)} · depuis le ${dm(p.since)}</span></span><b>${amt(p.priceHT)} HT</b></div>`}).join('')}<div class="btns" style="margin-top:10px"><button class="btn soft sm" data-act="renew">${ic('refresh')} Renouveler mon abonnement</button><button class="btn gold sm" data-go="rent">${ic('plus')} S’abonner</button></div></div>
+  <div class="card"><h3>Mon abonnement</h3>${pl.length?'':'<p class="sm mut">Aucun abonnement pour l’instant.</p>'}${pl.map(p=>{const mm=M(p.mid);return `<div class="kv"><span>${esc(mShort(mm))}<br><span class="xs mut">Réf. ${esc(p.ref)} · depuis le ${dm(p.since)}</span></span><b>${amt(p.priceHT)} HT</b></div>`}).join('')}<div class="btns" style="margin-top:10px"><button class="btn soft sm" data-act="renew">${ic('refresh')} Renouveler mon abonnement</button><button class="btn gold sm" data-go="rent">${ic('plus')} S’abonner</button></div></div>
   <div class="card" style="padding:12px"><div class="between"><h3 style="margin:0">Ma vitrine sur la carte</h3><button class="link" data-act="myPublic">Aperçu acheteur</button></div><div class="carousel" style="margin-top:10px">${S.shop.prods.map(p=>`<div>${prodImg(p)}<div class="between sm" style="margin-top:4px"><span>${esc(p.name)}</span><b class="o k">${da(p.price)}</b></div></div>`).join('')}</div></div>
   <div class="grid2">${[['loyalty','star','Cartes de fidélité'],['sloc','pin','Ma localisation'],['places','layers','places'],['vote','vote','vote'],['ops','list','opsTrack'],['markets','trend','marketsTrack'],['invoices','doc','invoices'],['transparency','chart','transparency']].map(([g,i,l])=>`<button class="card flat" style="margin:0;text-align:start;padding:13px" data-go="${g}"><span class="ic">${ic(i)}</span><p style="margin:8px 0 0" class="sm"><b>${t(l)}</b></p></button>`).join('')}</div>`}};
-ACT.myPublic=()=>sellerSheet(myMid(),sellerById(myMid(),'MYSHOP'));
+ACT.myPublic=()=>{const s=sellerById(myMid(),'MYSHOP');if(!s){toast('Abonnez-vous d’abord à une place pour apparaître sur la carte.','o');return}sellerSheet(myMid(),s)};
 ACT.renew=()=>{const p=S.shop.places[0];if(!p)return;const m=M(p.mid);payFlow('Renouvellement d’abonnement · '+mShort(m),m.priceHT,()=>{p.since=now();audit('Vendeur','Abonnement renouvelé',mShort(m)+' · '+da(ttcOf(m.priceHT))+' TTC (simulé)');notify('Abonnement renouvelé',mShort(m)+' — paiement simulé.','ops');render()})};
 function payFlow(title,ht,done){SES.payM=SES.payM||'CIB';const draw=()=>sheet(`<h3>${esc(title)}</h3>${htBlock(ht,'Abonnement')}<label class="f">Moyen de paiement</label><div class="radio">${['CIB','Edahabia','Virement','CCP'].map(x=>`<button class="${SES.payM===x?'on':''}" data-act="payM" data-arg="${x}">${x}</button>`).join('')}</div><div class="note">${ic('info')} PAIEMENT SIMULÉ : aucune transaction bancaire n’a lieu, aucune carte n’est débitée.</div><button class="btn gold" id="payBtn" data-act="payGo">Payer ${amt(ttcOf(ht))} TTC (simulé)</button><button class="btn ghost" style="margin-top:8px" data-act="close">Annuler</button>`);SES.payDraw=draw;SES.payDone=done;draw()}
 ACT.payM=x=>{SES.payM=x;SES.payDraw&&SES.payDraw()};
@@ -1131,7 +1131,7 @@ SCR.sreqs={role:'seller',title:'toConfirm',r:()=>`<p class="sm mut">Les acheteur
 ACT.simReq=()=>{if(!S.shop.prods.length){toast('Ajoutez d’abord un produit.','r');return}const p=S.shop.prods[Math.floor(Math.random()*S.shop.prods.length)];const pl=S.shop.places[Math.floor(Math.random()*S.shop.places.length)];
   S.shop.reqs.unshift({id:uid(),buyer:'Acheteur '+uid().slice(0,3).toUpperCase(),prod:p.name,amount:p.price*(1+Math.floor(Math.random()*2)),pay:PAYS[Math.floor(Math.random()*3)],at:now(),mid:pl.mid});render();toast('Nouvelle demande d’acheteur (simulée).','g')};
 ACT.reqOk=id=>{const r=S.shop.reqs.find(x=>x.id===id);if(!r)return;const m=M(r.mid);
-  if(['closed','designated','distributed','suspended'].includes(m.st)||!m.lock1){S.shop.reqs=S.shop.reqs.filter(x=>x!==r);toast('Marché non actif : vente non comptée.','r');render();return}
+  if(['closed','designated','distributed','suspended'].includes(m.st)||!m.lock1){S.shop.reqs=S.shop.reqs.filter(x=>x!==r);toast(!m.lock1?'Verrou 1 de ce marché non atteint : la vente ne compte pas encore. (Démo : console d’administration → Souscrire les 1 000 places.)':'Marché clôturé : vente non comptée.','r');render();return}
   m.seq++;let no=txNo(m,m.seq);while(S.usedTx.includes(no)){m.seq++;no=txNo(m,m.seq)}S.usedTx.push(no);
   S.shop.sales.push({id:uid(),buyer:r.buyer,prod:r.prod,amount:r.amount,pay:r.pay,at:now(),txNo:no,mid:r.mid});S.shop.reqs=S.shop.reqs.filter(x=>x!==r);
   const d=Math.floor(now()/DAY);if(m.txDay.d!==d)m.txDay={d,n:0};m.txDay.n++;if(shopSales()>=S.shop.quota&&!S.shop.reachedAt)S.shop.reachedAt=now();
@@ -1181,10 +1181,11 @@ SCR.invoices={role:'seller',title:'invoices',r:()=>{const rows=S.shop.sales.slic
 ACT.invPhoto=(v,el)=>{const f=el.files&&el.files[0];if(!f)return;S.shop.invoices[el.dataset.id]={at:now(),name:f.name};save();render();toast('Facture envoyée (simulé).','g')};
 SCR.rent={role:'seller',title:'rent',r:p=>{const step=p.step||1,d=p.d!=null?+p.d:null,l=p.l!=null?+p.l:null;
   const head=`<div class="stepper">${['Domaine','Niveau','Fiche et paiement'].map((x,i)=>`${i?`<span class="ln ${i<step?'on':''}"></span>`:''}<span class="s ${i+1===step?'on':i+1<step?'done':''}"><b>${i+1<step?'✓':i+1}</b>${x}</span>`).join('')}</div>`;
-  if(step===1)return head+`<h3>Choisissez le domaine</h3><div class="card flat" style="padding:4px 12px">${DOMS.map((dd,i)=>li({i:'layers',t:esc(dd[1]),go:'rent',p:{step:2,d:i}})).join('')}</div>`;
-  if(step===2)return head+`<h3>${esc(DOMS[d][1])} · choisissez le niveau</h3>${LV.map((n,i)=>{const m=M(DOMS[d][0]+'-'+i);return `<button class="card" style="width:100%;text-align:start;${m.open?'':'opacity:.5'}" data-go="rent" data-p="${P({step:3,d,l:i})}" ${m.open?'':'disabled'}><div class="between"><b>${n}${m.open?'':' · ouverture à venir'}</b><span class="pill">${amt(m.priceHT)} HT</span></div><p class="xs mut" style="margin:6px 0">TTC ${amt(ttcOf(m.priceHT))} · quota ${nf(m.quota)} ventes · ${m.dur} mois après le Verrou 1</p><div class="bar thin"><i style="width:${m.rented/10}%"></i></div><p class="xs mut" style="margin:4px 0 0">${pct(m.rented/10)} souscrit · ${nf(1000-m.rented)} place(s) libre(s)</p></button>`}).join('')}`;
+  const first=!S.shop.places.length?`<div class="note" style="border-color:var(--gold)">${ic('info')} ${S.shop.places.length?'':'Dernière étape de la création de votre compte vendeur : abonnez-vous à une place.'} Au départ, seul le Marché 1 (Économique) de chaque domaine est ouvert.</div>`:'';
+  if(step===1)return head+first+`<h3>Choisissez le domaine</h3><div class="card flat" style="padding:4px 12px">${DOMS.map((dd,i)=>li({i:'layers',t:esc(dd[1]),go:'rent',p:{step:2,d:i}})).join('')}</div>`;
+  if(step===2)return head+first+`<h3>${esc(DOMS[d][1])} · choisissez le niveau</h3>${LV.map((n,i)=>{const m=M(DOMS[d][0]+'-'+i);return `<button class="card" style="width:100%;text-align:start;${m.open?'':'opacity:.5'}" data-go="rent" data-p="${P({step:3,d,l:i})}" ${m.open?'':'disabled'}><div class="between"><b>${n}${m.open?'':' · ouverture à venir'}</b><span class="pill">${amt(m.priceHT)} HT</span></div><p class="xs mut" style="margin:6px 0">TTC ${amt(ttcOf(m.priceHT))} · quota ${nf(m.quota)} ventes · ${m.dur} mois après le Verrou 1</p><div class="bar thin"><i style="width:${m.rented/10}%"></i></div><p class="xs mut" style="margin:4px 0 0">${pct(m.rented/10)} souscrit · ${nf(1000-m.rented)} place(s) libre(s)</p></button>`}).join('')}`;
   const m=M(DOMS[d][0]+'-'+l),has=S.shop.places.some(x=>x.mid===m.id),full=m.rented>=1000;
-  return head+`<div class="card"><p class="mut sm" style="margin:0">${esc(DOMS[d][1])} · ${LV[l]}</p><h3 style="font-size:19px;margin-top:4px">Marché ${m.num}</h3><span class="chip ${phase(m)[1]}">${phase(m)[0]}</span>
+  return head+first+`<div class="card"><p class="mut sm" style="margin:0">${esc(DOMS[d][1])} · ${LV[l]}</p><h3 style="font-size:19px;margin-top:4px">Marché ${m.num}</h3><span class="chip ${phase(m)[1]}">${phase(m)[0]}</span>
   <div class="bar" style="margin:10px 0 4px"><i style="width:${m.rented/10}%"></i></div><p class="xs mut">${nf(m.rented)} / 1 000 places · ${countdownTxt(m)}</p>${spark(m.hist,{max:100,h:90})}
   <div class="hr"></div>${htBlock(m.priceHT,'Abonnement')}<div class="kv"><span>Quota de ventes</span><b>${nf(m.quota)}</b></div><div class="kv"><span>Durée après le Verrou 1</span><b>${m.dur} mois</b></div><div class="kv"><span>Facture</span><b>${l>=2?'obligatoire':'facultative'}</b></div>
   <p class="xs mut">Répartition du CA HT du marché : 10 % acheteur gagnant · 10 % vendeur gagnant · 80 % MILIORA. 20 % du HT de votre abonnement alimente le fonds des prix du niveau.</p></div>
@@ -1192,7 +1193,7 @@ SCR.rent={role:'seller',title:'rent',r:p=>{const step=p.step||1,d=p.d!=null?+p.d
   <button class="btn gold" data-act="rentPay" data-arg="${m.id}" ${has||full||!m.open||!canSubscribeNew().ok?'disabled':''}>Payer l’abonnement (simulé)</button>`}};
 ACT.rentPay=mid=>{const m=M(mid);if(!m.open||!canSubscribeNew().ok||S.shop.places.some(x=>x.mid===mid)){toast('Abonnement impossible pour ce marché.','r');return}payFlow('Abonnement · '+mShort(m),m.priceHT,(pm)=>{if(m.rented===0){m.priceHT=S.params.prices[m.l];m.quota=S.params.quotas[m.l];m.dur=S.params.durations[m.l]}
   m.rented=Math.min(1000,m.rented+1);S.shop.places.push({mid,since:now(),priceHT:m.priceHT,tva:S.params.tva,pay:pm,ref:'LOC-'+pad6(Math.floor(Math.random()*1e6))});pop(mid);
-  audit('Vendeur','Abonnement souscrit',mShort(m)+' · '+da(ttcOf(m.priceHT))+' TTC · '+pm+' (simulé)');checkLock1(m,'Vendeur');save();go('places',{},true)})};
+  audit('Vendeur','Abonnement souscrit',mShort(m)+' · '+da(ttcOf(m.priceHT))+' TTC · '+pm+' (simulé)');if(S.shop.places.length===1)S.shop.quota=m.quota;checkLock1(m,'Vendeur');save();go(S.shop.places.length===1?'shome':'places',{},S.shop.places.length>1);if(S.shop.places.length===1)toast('Abonnement souscrit : votre boutique est ouverte dans '+mShort(m)+'.','g')})};
 function checkLock1(m,who){if(m.rented>=1000&&!m.lock1){m.lock1=now();m.st='running';audit(who,'Verrou 1 atteint',mName(m)+' : 1 000 places souscrites et validées — compte à rebours démarré ('+m.dur+' mois)');notify('Verrou 1 atteint',mShort(m)+' : le compte à rebours de '+m.dur+' mois démarre.','markets')}}
 SCR.places={role:'seller',title:'places',r:()=>`${S.shop.places.map(p=>{const m=M(p.mid),ph=phase(m);return `<div class="card"><div class="between"><b>${esc(mShort(m))}</b><span class="chip ${ph[1]}">${ph[0]}</span></div><p class="xs mut">Marché ${m.num} · réf. ${esc(p.ref)} · payé par ${esc(p.pay)} (simulé)</p><div class="bar" style="margin:8px 0"><i style="width:${m.rented/10}%"></i></div><p class="sm o" style="margin:0">${countdownTxt(m)}</p><div class="hr"></div>${htBlock(p.priceHT,'Abonnement')}<button class="btn soft sm" style="margin-top:10px" data-go="market" data-p="${P({mid:m.id})}">Fiche marché</button></div>`}).join('')}<button class="btn gold" data-go="rent">${ic('plus')} S’abonner à un autre marché</button>`};
 SCR.vote={role:'seller',title:'vote',r:()=>{const v=S.vote,tot=Object.values(v.tallies).reduce((a,b)=>a+b,0),tk=tieKey();
@@ -1261,7 +1262,7 @@ function conseilHTML(mid){const b=board(mid),me=b.me;if(!me)return '';
   <p class="xs mut" style="margin:12px 0 0">Notifications</p>${tg('weekly','Résumé hebdomadaire')}${tg('remind','Rappel d’un échange non confirmé')}${guardTxt}</div>`}
 
 /* ---------- Côté vendeur : orientation, garde-fous, localisation ---------- */
-function oriented(){const d=Math.hypot(S.shop.x,S.shop.y),prox=clamp(1-d/450,.12,1),qp=Math.min(1,shopSales()/S.shop.quota),pr=Math.min(S.shop.prods.length,8);const n=Math.round(64*prox*(1.25-qp)*(.6+pr/8));return{n,k:Math.round(n*.27),d:Math.round(d)}}
+function oriented(){const d=Math.hypot(S.shop.x,S.shop.y),prox=clamp(1-d/450,.12,1),qp=Math.min(1,shopSales()/S.shop.quota),pr=Math.min(S.shop.prods.length,8);const n=S.shop.places.length?Math.round(64*prox*(1.25-qp)*(.6+pr/8)):0;return{n,k:Math.min(Math.round(n*.27),shopStats().w),d:Math.round(d)}}
 function sellerIndicators(){const o=oriented();return `<div class="grid2"><button class="card flat" style="margin:0;text-align:start;padding:13px" data-act="orientInfo"><span class="xs mut">Acheteurs orientés vers moi</span><div class="mid g">${nf(o.n)}</div><span class="xs mut">cette semaine · dont ${nf(o.k)} achat(s)</span></button><button class="card flat" style="margin:0;text-align:start;padding:13px" data-go="sreqs"><span class="xs mut">${t('toConfirm')}</span><div class="mid ${S.shop.reqs.length?'o':''}">${S.shop.reqs.length}</div><span class="xs mut">${S.shop.reqs.length?'à confirmer':'rien en attente'}</span></button></div>`}
 ACT.orientInfo=()=>{const o=oriented();sheet(`<h3>Acheteurs orientés vers moi</h3><p class="sm">Cette semaine, <b>${nf(o.n)}</b> acheteurs ont vu votre boutique dans leurs suggestions, dont <b>${nf(o.k)}</b> ont acheté. <span class="sim">SIMULÉ</span></p>
   <div class="kv"><span>Distance au centre du quartier</span><b>${o.d} m</b></div><div class="kv"><span>Produits publiés</span><b>${S.shop.prods.length}</b></div><div class="kv"><span>Avancement du quota</span><b>${pct(Math.min(100,shopSales()/S.shop.quota*100))}</b></div>
@@ -1389,6 +1390,39 @@ ACT.loySave=fd=>{const L=S.shop.loyalty,f=SES.loyF||{scope:L.scope,prods:L.prods
   if(!ch.length){SES.loyDraft=null;SES.loyF=null;toast('Aucun changement.','o');render();return}Object.assign(L,nv);SES.loyDraft=null;L.version++;L.hist.push({at:now(),who:'Commerçant',what:'Version '+L.version+' : '+ch.join(' ; ')});audit('Commerçant','Conditions de fidélité modifiées','v'+L.version+' : '+ch.join(' ; '));SES.loyF=null;save();render();toast('Nouvelle version '+L.version+' enregistrée.','g')};
 ACT.loyToggle=()=>{const L=S.shop.loyalty;L.active=!L.active;const st=L.active?'réactivée':'suspendue';S.shop.cards.forEach(c=>{if(now()<c.expiresAt)c.statusHist.push({at:now(),st})});L.hist.push({at:now(),who:'Commerçant',what:'Programme '+(L.active?'activé':'suspendu')});audit('Commerçant','Programme de fidélité '+(L.active?'activé':'suspendu'),S.shop.name);save();render()};
 ACT.loyRenew=()=>{const L=S.shop.loyalty;L.until=Math.max(L.until,now())+365*DAY;L.hist.push({at:now(),who:'Commerçant',what:'Programme renouvelé jusqu’au '+dmy(L.until)});audit('Commerçant','Programme de fidélité renouvelé',dmy(L.until));save();render();toast('Programme renouvelé.','g')};
+
+/* =================== CRÉATION DE COMPTE : ACHETEUR OU VENDEUR =================== */
+AUTH.role=()=>{const r=SES.role;const card=(k,i,title,txt)=>`<button class="card ${r===k?'green':''}" style="width:100%;text-align:start" data-act="pickRole" data-arg="${k}" role="radio" aria-checked="${r===k}"><div class="row top"><span class="ic ${k==='seller'?'o':''}">${ic(i)}</span><span class="f"><b style="font:600 17px var(--fT)">${title}</b><br><span class="sm mut">${txt}</span></span><span class="tog ${r===k?'on':''}" aria-hidden="true"></span></div></button>`;
+  return `<div style="padding-top:10px"><button class="back" data-act="authTo" data-arg="splash" aria-label="Retour">${ic('back')}</button><h2>Créer mon compte</h2><p class="mut">Choisissez votre type de compte. Un compte est soit acheteur, soit vendeur.</p>
+  ${card('buyer','cart','Acheteur','Je scanne mes achats chez les vendeurs proches, je suis ma course et mes cartes de fidélité.')}${card('seller','store','Vendeur','Je m’abonne à une place dans un marché, je publie mes produits, je confirme mes ventes et je gère ma fidélité.')}
+  <button class="btn" data-act="roleNext" ${r?'':'disabled'}>Continuer</button><p class="xs mut" style="margin-top:10px">Pour avoir les deux profils, il faut deux comptes distincts (deux numéros).</p></div>`};
+ACT.pickRole=k=>{SES.role=k;render()};
+ACT.roleNext=()=>{if(!SES.role)return;SES.flow='new';R.auth='phone';render()};
+AUTH.shop=()=>{const d=SES.shopDraft||(SES.shopDraft={name:'',desc:'',dom:''});const L=SES.locTmp||{x:-18,y:44};
+  return `<div style="padding-top:10px"><span class="pill">${ic('store')} Compte vendeur</span><h2 style="margin-top:10px">Ma boutique</h2><p class="mut">Ces informations seront visibles par les acheteurs sur la carte.</p>
+  <form data-submit="shopCreate"><label class="f" for="sn1">Nom de la boutique</label><input class="inp" id="sn1" name="name" required maxlength="40" value="${esc(d.name)}" data-inp="shopDraft" autocomplete="organization">
+  <label class="f" for="sd1">Description</label><textarea class="inp" id="sd1" name="desc" maxlength="200" data-inp="shopDraft">${esc(d.desc)}</textarea>
+  <label class="f" for="sdom">Domaine</label><select class="inp" id="sdom" name="dom" required data-inp="shopDraft"><option value="">Choisir…</option>${DOMS.map((x,i)=>`<option value="${i}" ${String(d.dom)===String(i)?'selected':''}>${esc(x[1])}</option>`).join('')}</select>
+  <label class="f">Localisation (touchez la carte)</label>${locMap(L.x,L.y)}<button type="button" class="link" data-act="locGps">${ic('nav')} Utiliser ma position actuelle (GPS simulé)</button>
+  <button class="btn" style="margin-top:10px">Créer ma boutique</button></form><p class="xs mut">Ensuite : abonnement à une place dans le Marché 1 de votre domaine (paiement simulé). La localisation reste modifiable à tout moment.</p></div>`};
+ACT.shopDraft=(v,el)=>{(SES.shopDraft=SES.shopDraft||{})[el.name]=v};
+ACT.shopCreate=fd=>{const name=String(fd.get('name')||'').trim(),dom=String(fd.get('dom')||'');if(!name||dom===''){toast('Indiquez le nom et le domaine de la boutique.','r');return}
+  const di=+dom,L=SES.locTmp||{x:-18,y:44};
+  S.shop={d:di,name,desc:String(fd.get('desc')||'').trim()||'Boutique du domaine '+DOMS[di][1]+'.',x:L.x,y:L.y,sales0:0,quota:S.params.quotas[0],reachedAt:null,
+    prods:DPROD[di].map(([n,p],j)=>({id:'P'+uid(),name:n,price:p,type:'bien',photo:null,hue:(di*20+j*45)%360,desc:''})),places:[],reqs:[],sales:[],invoices:{},qr:null,
+    loyalty:newProg(10,0,'Sur toute la boutique, non cumulable.',12),cards:[],offers:[],locHist:[]};
+  S.shop.loyalty.hist=[{at:now(),who:'Commerçant',what:'Programme créé : 10 %, validité 12 mois'}];
+  SES.shopDraft=null;SES.locTmp=null;audit('Vendeur','Boutique créée',name+' · '+DOMS[di][1]);save();R.auth='pinInfo';render()};
+
+/* =================== MODIFICATION DE LA POSITION DE L'ACHETEUR =================== */
+SCR.map.r=()=>{const ed=!!SES.editPos;const list=sellersOf(DEMO);
+  return `${mapHTML(list,{edit:ed})}<div class="btns" style="margin-top:10px"><button class="btn ${ed?'':'soft'} sm" data-act="editPos">${ic('pin')} ${ed?'Terminer':'Modifier ma position'}</button><button class="btn soft sm" data-act="recenter">${ic('nav')} Ma position actuelle (GPS simulé)</button></div>
+  ${ed?'<div class="note" style="border-color:var(--gold)">Touchez la carte pour placer votre position. La règle des '+S.params.dist+' m s’applique depuis ce point.</div>':''}
+  <div class="chips" style="margin:10px 0"><span class="chip g">● Dans le cercle de ${S.params.dist} m</span><span class="chip o">● Plus loin</span></div>
+  <h3>Vendeurs du plus proche au plus éloigné</h3><div class="card flat" style="padding:4px 12px">${sellerRows(list.map(s=>({...s,mid:DEMO})))}</div>
+  <p class="xs mut">Position simulée. En production, elle vient du GPS du téléphone et le serveur recoupe la distance avec celle du vendeur.</p>`};
+ACT.editPos=()=>{SES.editPos=!SES.editPos;render()};
+ACT.mePos=(a,el,e)=>{try{const svg=el.closest('svg')||el;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());S.me={x:Math.round(clamp(q.x,-480,480)),y:Math.round(clamp(q.y,-480,480))};render();toast('Position modifiée (simulée).','g')}catch(_){}};
 
 /* =================== ADMINISTRATION ET SIMULATION (console distincte) =================== */
 const ROLES={A:'Administrateur A',B:'Administrateur B',SUPER:'Super administrateur'};
